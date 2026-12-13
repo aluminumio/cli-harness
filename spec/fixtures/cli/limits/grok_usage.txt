@@ -1,0 +1,20 @@
+$GROK_HOME                                         3.0K / 500K │ [Dashboard]
+              ┌──────────────────────────────────────────── [✗] ─┐
+              │  Context usage  Usage limit  Session info        │
+              │──────────────────────────────────────────────────│
+              │  Weekly limit (SuperGrok Heavy)                  │
+              │                                                  │
+              │  ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░  0%              │
+              │  Resets: October 2, 10:38                        │
+              │                                                  │
+              │  Session usage: no model calls yet in this sess  │
+  Help improve│                                                  │ut] [Opt in]
+  Off by defau│                                                  │
+  data, e.g., │                                                  │
+  debugging pu│                                                  │
+  Read Terms a│                                                  │
+              │                                                  │
+  ╭───────────│                                                  │───────────╮
+  │ ❯         │            Tab switch  |  ↑/↓ scroll             │           │
+  ╰───────────│         c copy session ID  |  Esc close          │.7 (high) ─╯
+              └──────────────────────────────────────────────────┘

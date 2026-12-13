@@ -1,0 +1,84 @@
+WARNING: proceeding, even though we could not create PATH aliases: Refusing to create helper binaries under temporary dir "/tmp" (codex_home: AbsolutePathBuf("/tmp/cli-fixture/c/cx-b2"))
+Reading additional input from stdin...
+2026-09-26T07:37:09.351780Z ERROR codex_login::auth::manager: Failed to refresh token status=401 Unauthorized detail=TokenErrorDetail { error_code: Some("invalid_refresh_token"), error_message: Some("Could not validate your refresh token. Please try signing in again."), .. }
+2026-09-26T07:37:09.351859Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:09.450545Z ERROR codex_login::auth::manager: Failed to refresh token status=401 Unauthorized detail=TokenErrorDetail { error_code: Some("invalid_refresh_token"), error_message: Some("Could not validate your refresh token. Please try signing in again."), .. }
+2026-09-26T07:37:09.450709Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:09.503864Z ERROR codex_login::auth::manager: Failed to refresh token status=401 Unauthorized detail=TokenErrorDetail { error_code: Some("invalid_refresh_token"), error_message: Some("Could not validate your refresh token. Please try signing in again."), .. }
+2026-09-26T07:37:09.503977Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:09.504298Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:09.504604Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:09.504916Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:09.505118Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:09.505776Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:09.809255Z ERROR codex_models_manager::manager: failed to refresh available models: unexpected status 401 Unauthorized: Could not parse your authentication token. Please try signing in again., url: https://chatgpt.com/backend-api/codex/models?client_version=0.157.0, cf-ray: 0000000000000000-IAD, request id: req_00000000000000000000000000000000, auth error: 401, auth error code: unauthorized_unknown
+2026-09-26T07:37:09.810345Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:09.811413Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:09.880553Z ERROR codex_models_manager::manager: failed to refresh available models: unexpected status 401 Unauthorized: Could not parse your authentication token. Please try signing in again., url: https://chatgpt.com/backend-api/codex/models?client_version=0.157.0, cf-ray: 0000000000000000-IAD, request id: req_00000000000000000000000000000000, auth error: 401, auth error code: unauthorized_unknown
+2026-09-26T07:37:09.916586Z ERROR codex_models_manager::manager: failed to refresh available models: unexpected status 401 Unauthorized: Could not parse your authentication token. Please try signing in again., url: https://chatgpt.com/backend-api/codex/models?client_version=0.157.0, cf-ray: 0000000000000000-IAD, request id: req_00000000000000000000000000000000, auth error: 401, auth error code: unauthorized_unknown
+2026-09-26T07:37:09.918558Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:09.959543Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:09.967703Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:09.975661Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+{"type":"thread.started","thread_id":"01a0dca5-841e-7a43-89cc-a77d4b20b05e"}
+2026-09-26T07:37:09.979196Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+{"type":"item.completed","item":{"id":"item_0","type":"error","message":"Code Mode is unavailable because failed to spawn code-mode host /tmp/cli-fixture/inst/.local/bin/codex-code-mode-host: host executable was not found. Code mode will fail closed; enable `features.code_mode_host` and install `codex-code-mode-host`."}}
+2026-09-26T07:37:10.146529Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when UnexpectedServerResponse("HTTP 401: {\n  \"error\": {\n    \"message\": \"Could not parse your authentication token. Please try signing in again.\",\n    \"type\": null,\n    \"code\": \"unauthorized_unknown\",\n    \"param\": null\n  },\n  \"status\": 401\n}")
+{"type":"turn.started"}
+2026-09-26T07:37:10.150589Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:10.150767Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:10.150898Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:10.205533Z ERROR rmcp::transport::worker: worker quit with fatal: Transport channel closed, when UnexpectedServerResponse("HTTP 401: {\n  \"error\": {\n    \"message\": \"Could not parse your authentication token. Please try signing in again.\",\n    \"type\": null,\n    \"code\": \"unauthorized_unknown\",\n    \"param\": null\n  },\n  \"status\": 401\n}")
+2026-09-26T07:37:10.340278Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:10.433125Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:10.522881Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:10.616829Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:10.781030Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:10.781139Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:10.781220Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:11.158024Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:11.158199Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:11.158338Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+{"type":"error","message":"Reconnecting... 2/5 (workspace routing discovery unauthorized (401))"}
+2026-09-26T07:37:11.703113Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:11.703274Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:11.703367Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+{"type":"error","message":"Reconnecting... 3/5 (workspace routing discovery unauthorized (401))"}
+2026-09-26T07:37:12.651930Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:12.652158Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:12.652275Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+{"type":"error","message":"Reconnecting... 4/5 (workspace routing discovery unauthorized (401))"}
+2026-09-26T07:37:14.553475Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:14.553587Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:14.553731Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+{"type":"error","message":"Reconnecting... 5/5 (workspace routing discovery unauthorized (401))"}
+2026-09-26T07:37:17.781501Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:17.781612Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:17.781778Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:17.977111Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:17.977230Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:17.977326Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+{"type":"item.completed","item":{"id":"item_1","type":"error","message":"Falling back from WebSockets to HTTPS transport. workspace routing discovery unauthorized (401)"}}
+{"type":"error","message":"Reconnecting... 1/5 (workspace routing discovery unauthorized (401))"}
+2026-09-26T07:37:18.343388Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:18.343536Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:18.343691Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+{"type":"error","message":"Reconnecting... 2/5 (workspace routing discovery unauthorized (401))"}
+2026-09-26T07:37:18.939306Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:18.943045Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:18.943193Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+{"type":"error","message":"Reconnecting... 3/5 (workspace routing discovery unauthorized (401))"}
+2026-09-26T07:37:19.884672Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:19.884801Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:19.884874Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+{"type":"error","message":"Reconnecting... 4/5 (workspace routing discovery unauthorized (401))"}
+2026-09-26T07:37:21.640446Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:21.640560Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:21.640636Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+{"type":"error","message":"Reconnecting... 5/5 (workspace routing discovery unauthorized (401))"}
+2026-09-26T07:37:24.869427Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:24.869537Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+2026-09-26T07:37:24.869606Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+{"type":"error","message":"workspace routing discovery unauthorized (401)"}
+2026-09-26T07:37:25.107254Z ERROR codex_login::auth::manager: Failed to refresh token: Your access token could not be refreshed. Please log out and sign in again.
+{"type":"turn.failed","error":{"message":"workspace routing discovery unauthorized (401)"}}

@@ -1,0 +1,2 @@
+error: interrupted
+{"conversation_id":"c7bd1559-7770-4ec5-bdcb-da99311cd71b","status":"ERROR","response":"","error":"API error (attempt 7): doRequest: error sending request: Post \"https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-pro-preview:streamGenerateContent?alt=sse\": proxyconnect tcp: dial tcp 127.0.0.1:9: connect: connection refused","duration_seconds":103.15094789,"num_turns":1,"usage":{"input_tokens":0,"output_tokens":0,"thinking_tokens":0,"cache_read_tokens":0,"total_tokens":0}}

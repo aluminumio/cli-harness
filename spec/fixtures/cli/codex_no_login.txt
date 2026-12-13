@@ -1,0 +1,2 @@
+ERROR: unexpected status 401 Unauthorized: Missing bearer or basic authentication in header, url: https://api.openai.com/v1/responses, cf-ray: a40e1169097fc285-IAD, request id: req_bbe8929c8cf34ce5aa4210cc77b86b16
+ERROR: unexpected status 401 Unauthorized: Missing bearer or basic authentication in header, url: https://api.openai.com/v1/responses, cf-ray: a40e1169097fc285-IAD, request id: req_bbe8929c8cf34ce5aa4210cc77b86b16

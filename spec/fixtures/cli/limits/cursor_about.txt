@@ -1,0 +1,10 @@
+About Cursor CLI
+
+CLI Version         2026.09.26-dd393fe
+Latest              2026.09.26-dd393fe (up to date)
+Model               Auto
+Subscription Tier   Ultra
+OS                  linux (x64)
+Terminal            unknown
+Shell               bash
+User Email          user@example.com

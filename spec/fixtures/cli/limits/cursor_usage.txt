@@ -1,0 +1,46 @@
+cd /tmp/cli-home-FUilcD && env HOME\=/home/runner PATH\=/home/enable-
+production/.local/bin:/usr/local/bin:/usr/bin:/bin XDG_CONFIG_HOME\=/tmp/cli-hom
+e-FUilcD cursor-agent
+runner@host:/tmp/cli-home-FUilcD$ cd /tmp/cli-home-FUilcD &&
+env HOME\=/home/runner PATH\=/home/runner/.local/bin:/usr/
+local/bin:/usr/bin:/bin XDG_CONFIG_HOME\=/tmp/cli-home-FUilcD cursor-agent
+
+  ╭──────────────────────────────────────────────────────────────────────────╮
+  │                                                                          │
+  │  ⚠ Workspace Trust Required                                              │
+  │                                                                          │
+  │  Cursor Agent can execute code and access files in this directory.       │
+  │                                                                          │
+  │  Do you trust the contents of this directory?                            │
+  │                                                                          │
+  │    /tmp/cli-home-FUilcD                                                  │
+  │                                                                          │
+  │                                                                          │
+  │    [a] Trust this workspace                                              │
+  │    [q] Quit                                                              │
+  │                                                                          │
+  │  ⏳ Trusting workspace...                                                │
+  │                                                                          │
+  ╰──────────────────────────────────────────────────────────────────────────╯
+
+
+  Cursor Agent
+  v2026.09.26-dd393fe
+  Tip: Try Cursor Grok 4.6 via /model, frontier intelligence at a fraction of
+  the cost.
+
+────────────────────────────────────────────────────────────────────────────────
+ Usage • Ultra                                                   Resets Oct 7
+ Monthly plan and on-demand usage
+
+ Category        Current             Usage
+ Included        10% used            ████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+   Auto          12% used            █████░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+   API           0% used             ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+ On-Demand       $0 / $100           ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░
+
+ $100 remaining
+
+ View in dashboard: cursor.com/dashboard?tab=usage
+
+ Esc to close

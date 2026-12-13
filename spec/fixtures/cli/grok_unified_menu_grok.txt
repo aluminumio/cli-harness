@@ -1,0 +1,8 @@
+Choose a sign-in method
+▶ Sign in with Cursor
+  Sign in with Grok
+Select ↑/↓ | Continue Enter | Cancel Esc
+Choose a sign-in method
+  Sign in with Cursor
+▶ Sign in with Grok
+Select ↑/↓ | Continue Enter | Cancel Esc

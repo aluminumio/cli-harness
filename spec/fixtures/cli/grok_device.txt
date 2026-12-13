@@ -1,0 +1,14 @@
+
+To sign in, open this URL in your browser:
+
+  https://accounts.x.ai/oauth2/device?user_code=WXYZ-2345
+
+  (Could not open browser automatically — open the URL above manually.)
+
+Confirm this code in your browser:
+
+  WXYZ-2345
+
+Only continue with a code you requested. Don't share it with anyone.
+
+Waiting for authorization...
