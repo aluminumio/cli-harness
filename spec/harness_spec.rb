@@ -460,6 +460,12 @@ RSpec.describe Harness do
       expect(omp.settings(:api_key)).to eq({})
     end
 
+    it "takes the ai& address from its provider entry" do
+      allow(ProviderConfig).to receive(:api_base).with(:aiand).and_return("https://aiand.example/v1")
+      expect(omp.secret_env("aiand-x", method: :aiand)).to include("ENBL_OMP_BASE_URL" => "https://aiand.example/v1")
+      expect(omp.settings(:aiand)["models.yml"]).to include('baseUrl: "https://aiand.example/v1"')
+    end
+
     it 'probes in print mode with JSON events and no tools' do
       expect(omp.headless('hi')).to eq(%w[omp -p --mode json --no-title --no-tools hi])
       expect(omp.headless('hi', model: 'gpt-5.2').last(3)).to eq(%w[--model gpt-5.2 hi])

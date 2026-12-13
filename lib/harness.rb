@@ -1251,7 +1251,7 @@ module Harness
 
   # Oh My Pi (omp), on an OpenAI API key (OPENAI_API_KEY) or an ai& key (aiand): ai& serves
   # open-weight models (Kimi, GLM, DeepSeek) on the OpenAI protocol. An ai& login is omp's
-  # models.yml with one provider, "enable", at AIAND_URL, its key read from ENBL_OMP_API_KEY
+  # models.yml with one provider, "enable", at ai&'s address (its ProviderConfig entry), its key read from ENBL_OMP_API_KEY
   # (never written), and that provider's AIAND_MODEL as the default; enbl asks a run's own
   # model as enable/<id>. It has no device login. PI_CODING_AGENT_DIR is its agent dir
   # (settings and sessions). omp prints JSON events with --mode json; a refused key ends
@@ -1268,7 +1268,6 @@ module Harness
     HOME_ENV = "PI_CODING_AGENT_DIR"
     KEY_ENV = "OPENAI_API_KEY"
     AIAND_KEY_ENV = "ENBL_OMP_API_KEY"
-    AIAND_URL = "https://api.aiand.com/v1"
     # Answered "OK" through omp 19.4.9 on 8 Dec 2026.
     AIAND_MODEL = "moonshotai/kimi-k3.1-pro"
     CREDENTIAL_FILES = [].freeze
@@ -1292,13 +1291,13 @@ module Harness
     # An ai& key also names where omp finds the server (enbl writes the run's models.yml).
     def secret_env(secret, method: :api_key)
       env = super
-      env.empty? || method.to_sym != :aiand ? env : env.merge("ENBL_OMP_BASE_URL" => AIAND_URL)
+      env.empty? || method.to_sym != :aiand ? env : env.merge("ENBL_OMP_BASE_URL" => ProviderConfig.api_base(:aiand))
     end
 
     def settings(method)
       return {} unless method.to_sym == :aiand
 
-      models = "providers:\n  enable:\n    baseUrl: #{AIAND_URL.to_json}\n    " \
+      models = "providers:\n  enable:\n    baseUrl: #{ProviderConfig.api_base(:aiand).to_json}\n    " \
                "api: openai-completions\n    apiKey: #{AIAND_KEY_ENV}\n    " \
                "models:\n      - id: #{AIAND_MODEL.to_json}\n"
       { "models.yml" => models,
