@@ -27,27 +27,15 @@ module Harness
 
   ANSI = %r{\e\[[0-9;?]*[ -/]*[@-~]|\e\][^\a\e]*(?:\a|\e\\)|\e[()][0-9A-Za-z]}
 
-  # tmux output under launchd arrives as US-ASCII bytes; scrub it before any
-  # split or regex (README, "launchd hands an agent no locale").
-  def self.utf8(text)
-    text.to_s.dup.force_encoding(Encoding::UTF_8).scrub.gsub(ANSI, "")
-  end
+  def self.utf8(text) = text.to_s.dup.force_encoding(Encoding::UTF_8).scrub.gsub(ANSI, "")
 
-  def self.names
-    ADAPTERS.keys
-  end
+  def self.names = ADAPTERS.keys
 
-  # The adapter for +name+ (claude, codex, cursor, grok, agy) on +home+, the
-  # account's own config dir on the host that runs the CLI.
-  def self.[](name, **)
-    ADAPTERS.fetch(name.to_s) { raise(Error, "unknown CLI: #{name}") }.new(**)
-  end
+  def self.[](name, **) = ADAPTERS.fetch(name.to_s) { raise(Error, "unknown CLI: #{name}") }.new(**)
 
   # One capture of a sign-in window; exit_status is nil while the CLI runs.
   Screen = Data.define(:text, :exit_status) do
-    def initialize(text:, exit_status: nil)
-      super(text: Harness.utf8(text), exit_status: exit_status)
-    end
+    def initialize(text:, exit_status: nil) = super(text: Harness.utf8(text), exit_status: exit_status)
 
     def inspect = "#<Screen #{text.bytesize} bytes exit=#{exit_status.inspect}>"
     def to_a = [ text, exit_status ]
@@ -93,9 +81,7 @@ module Harness
   Limits = Data.define(:windows, :email, :org, :plan, :org_id, :error) do
     def initialize(windows: {}, email: nil, org: nil, plan: nil, org_id: nil, error: nil) = super
 
-    def self.window(used_pct, reset_at)
-      { "utilization" => used_pct / 100.0, "resetsAt" => reset_at }
-    end
+    def self.window(used_pct, reset_at) = { "utilization" => used_pct / 100.0, "resetsAt" => reset_at }
   end
 
   # A command whose output shows an account's limits or who it is. Run headless, or,
@@ -110,10 +96,7 @@ module Harness
 
   # A command to start: argv and its public environment.
   Launch = Data.define(:argv, :env) do
-    # One shell word string: `env K=V ... argv`. Only public env belongs here.
-    def shell
-      Shellwords.join([ "env", *env.map { |key, value| "#{key}=#{value}" }, *argv ])
-    end
+    def shell = Shellwords.join([ "env", *env.map { |key, value| "#{key}=#{value}" }, *argv ])
   end
 
   # The shared shape of every adapter. Subclasses set the constants and
@@ -188,9 +171,7 @@ module Harness
                failure: failure(screen), lines: last_lines(text))
     end
 
-    def headless(prompt, model: nil)
-      raise NotImplementedError
-    end
+    def headless(prompt, model: nil) = raise NotImplementedError
 
     def probe_launch = Launch.new(argv: headless(PROBE_PROMPT), env: env.merge(probe_env))
 
@@ -294,13 +275,9 @@ module Harness
       nil
     end
 
-    def span_seconds(span)
-      span.scan(/(\d+)\s*([hms])/i).sum { |n, unit| n.to_i * SPAN_SECONDS[unit.downcase] }
-    end
+    def span_seconds(span) = span.scan(/(\d+)\s*([hms])/i).sum { |n, unit| n.to_i * SPAN_SECONDS[unit.downcase] }
 
-    def last_lines(text, count = 8)
-      text.lines.map(&:rstrip).reject { |l| l.strip.empty? }.last(count).map { |l| redact(l) }
-    end
+    def last_lines(text, count = 8) = text.lines.map(&:rstrip).reject { |l| l.strip.empty? }.last(count).map { |l| redact(l) }
 
     # Each line of +text+ that is a JSON object (headless CLIs print events).
     def events(text)
@@ -408,9 +385,7 @@ module Harness
   # Runs a shell command on this machine with a deadline on the whole call.
   # The command gets its own process group, so a deadline stops its children too.
   class LocalExecutor
-    def initialize(env: {})
-      @env = env
-    end
+    def initialize(env: {}) = @env = env
 
     def run(command, stdin: nil, deadline: 60)
       Open3.popen3(@env, "bash", "-c", command, pgroup: true) do |input, out, err, wait|
@@ -576,9 +551,7 @@ module Harness
         reset_human: reset_human(win["reset_at"]) }
     end
 
-    def account_id(id_token)
-      decode_jwt(id_token).fetch("https://api.openai.com/auth", {})["chatgpt_account_id"].to_s
-    end
+    def account_id(id_token) = decode_jwt(id_token).fetch("https://api.openai.com/auth", {})["chatgpt_account_id"].to_s
   end
 
   # Antigravity pools from `agy -p=/quota`: one tab-separated row per pool and window.
@@ -643,10 +616,7 @@ module Harness
       { plan: match[1].strip, weekly: { "used_pct" => match[2].to_i, "reset" => reset(text) } }
     end
 
-    # Strip tmux box-drawing borders/padding the panel capture leaves on the line.
-    def reset(text)
-      (text[/Resets?:\s*(.+)/i, 1] || "").tr("│┃|╮╯", "").strip
-    end
+    def reset(text) = (text[/Resets?:\s*(.+)/i, 1] || "").tr("│┃|╮╯", "").strip
   end
 
   # cursor usage from the cursor-agent TUI's /usage "Usage" block. Harness::Cursor#limits
@@ -757,9 +727,7 @@ module Harness
                failure: setup_failure(text, token, screen.exit_status), lines: last_lines(text))
     end
 
-    def headless(prompt, model: nil)
-      [ "claude", "-p", prompt, "--output-format", "json", *optional("--model", model) ]
-    end
+    def headless(prompt, model: nil) = [ "claude", "-p", prompt, "--output-format", "json", *optional("--model", model) ]
 
     # stream-json carries the rate_limit_event with the plan's windows; json has only the result.
     def probe_launch
