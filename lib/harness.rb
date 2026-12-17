@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "base64"
 require "json"
 require "open3"
 require "rubygems/package"
@@ -369,7 +368,7 @@ module Harness
     def decode_jwt(jwt)
       payload = jwt.to_s.split(".")[1].to_s
       payload += "=" * (-payload.length % 4)
-      JSON.parse(Base64.urlsafe_decode64(payload))
+      JSON.parse(payload.tr("-_", "+/").unpack1("m0"))
     rescue StandardError
       {}
     end
@@ -962,18 +961,17 @@ module Harness
     end
   end
 
-  # An ai& key is read from ENBL_OMP_API_KEY and never written; a refused key ends with stopReason "error" and OpenAI's 401.
+  # A provider's key is read from its key_env and never written; a refused key ends with stopReason "error" and OpenAI's 401.
   class Omp < Adapter
+    # An OpenAI-compatible server, signed in to with a key as the login `login`; `model` is omp's default role.
+    Provider = Data.define(:login, :name, :base_url, :key_env, :model)
+
     LABEL = "Oh My Pi"
     NAME = "omp"
     CMD = "omp"
-    LOGINS = { api_key: true, aiand: true }.freeze
-    KEY_LOGINS = %i[api_key aiand].freeze
+    LOGINS = { api_key: true }.freeze
     HOME_ENV = "PI_CODING_AGENT_DIR"
     KEY_ENV = "OPENAI_API_KEY"
-    AIAND_KEY_ENV = "ENBL_OMP_API_KEY"
-    # Answered "OK" through omp 19.4.9 on 8 Dec 2026.
-    AIAND_MODEL = "moonshotai/kimi-k3.1-pro"
     CREDENTIAL_FILES = [].freeze
     RELEASE = "https://github.com/can1357/oh-my-pi/releases/latest/download/omp-linux-x64".freeze
     INSTALL = 'mkdir -p "$HOME/.local/bin" && curl -fsSL -o "$HOME/.local/bin/omp" ' \
@@ -988,24 +986,30 @@ module Harness
       [ "omp", "-p", "--mode", "json", "--no-title", "--no-tools", *optional("--model", model),
        prompt ]
 
-    def key_env(method) = method.to_sym == :aiand ? AIAND_KEY_ENV : KEY_ENV
-
-    def secret_env(secret, method: :api_key)
-      env = super
-      env.empty? || method.to_sym != :aiand ? env : env.merge("ENBL_OMP_BASE_URL" => ProviderConfig.api_base(:aiand))
+    def initialize(provider: nil, **)
+      super(**)
+      @provider = provider
     end
 
-    def settings(method)
-      return {} unless method.to_sym == :aiand
+    attr_reader :provider
 
-      models = "providers:\n  enable:\n    baseUrl: #{ProviderConfig.api_base(:aiand).to_json}\n    " \
-               "api: openai-completions\n    apiKey: #{AIAND_KEY_ENV}\n    " \
-               "models:\n      - id: #{AIAND_MODEL.to_json}\n"
+    def logins = [ *super, *provider&.login ]
+    def key_login?(method) = super || provider?(method)
+    def key_env(method) = provider?(method) ? provider.key_env : KEY_ENV
+
+    def settings(method)
+      return {} unless provider?(method)
+
+      models = "providers:\n  #{provider.name}:\n    baseUrl: #{provider.base_url.to_json}\n    " \
+               "api: openai-completions\n    apiKey: #{provider.key_env}\n    " \
+               "models:\n      - id: #{provider.model.to_json}\n"
       { "models.yml" => models,
-        "config.yml" => "modelRoles:\n  default: #{"enable/#{AIAND_MODEL}".to_json}\n" }
+        "config.yml" => "modelRoles:\n  default: #{"#{provider.name}/#{provider.model}".to_json}\n" }
     end
 
     private
+
+    def provider?(method) = !provider.nil? && method.to_sym == provider.login
 
     def error_in(text, exit_status)
       reply = events(text).reverse.find do |e|

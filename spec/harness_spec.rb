@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
-require "rails_helper"
+require "spec_helper"
+require_relative "../../app/lib/harness"
+require 'base64'
 require 'json'
 require 'tmpdir'
 
@@ -404,29 +406,26 @@ RSpec.describe Harness do
   describe 'omp' do
     let(:omp) { adapter('omp') }
 
-    it 'runs on an OpenAI key or an ai& key, with its agent dir in the account home' do
-      expect(omp.logins).to eq(%i[api_key aiand])
-      expect([ omp.key_login?(:api_key), omp.key_login?('aiand'), adapter('claude').key_login?(:aiand) ]).to eq([ true, true, false ])
+    let(:provider) { Harness::Omp::Provider.new(login: :open, name: 'acme', base_url: 'https://llm.example/v1', key_env: 'ACME_KEY', model: 'org/model-1') }
+    let(:open) { adapter('omp', provider: provider) }
+
+    it 'runs on an OpenAI key or a provider key, with its agent dir in the account home' do
+      expect(omp.logins).to eq(%i[api_key])
+      expect(open.logins).to eq(%i[api_key open])
+      expect([ open.key_login?(:api_key), open.key_login?('open'), omp.key_login?(:open), adapter('claude').key_login?(:open) ]).to eq([ true, true, false, false ])
       expect(omp.env).to eq('PI_CODING_AGENT_DIR' => '/tmp/acct')
       expect(omp.secret_env('sk-x', method: :api_key)).to eq('OPENAI_API_KEY' => 'sk-x')
       expect { omp.login(:device) }.to raise_error(Harness::Error, /no device sign-in/)
     end
 
-    it 'runs on an ai& key: its key and server in the env, a models.yml defaulting to ai&' do
-      expect(omp.secret_env('aiand-x', method: :aiand)).to eq('ENBL_OMP_API_KEY' => 'aiand-x', 'ENBL_OMP_BASE_URL' => 'https://api.aiand.com/v1')
-      expect(omp.secret_env('', method: :aiand)).to eq({})
-      files = omp.settings(:aiand)
-      expect(files['models.yml']).to include('baseUrl: "https://api.aiand.com/v1"', 'apiKey: ENBL_OMP_API_KEY', '- id: "moonshotai/kimi-k3.1-pro"')
-      expect(files['models.yml']).not_to include('aiand-x')
-      expect(files['config.yml'])
-        .to eq(%(modelRoles:\n  default: "enable/moonshotai/kimi-k3.1-pro"\n))
-      expect(omp.settings(:api_key)).to eq({})
-    end
-
-    it "takes the ai& address from its provider entry" do
-      allow(ProviderConfig).to receive(:api_base).with(:aiand).and_return("https://aiand.example/v1")
-      expect(omp.secret_env("aiand-x", method: :aiand)).to include("ENBL_OMP_BASE_URL" => "https://aiand.example/v1")
-      expect(omp.settings(:aiand)["models.yml"]).to include('baseUrl: "https://aiand.example/v1"')
+    it 'runs on a provider key: its key in the env, a models.yml defaulting to the provider' do
+      expect(open.secret_env('p-x', method: :open)).to eq('ACME_KEY' => 'p-x')
+      expect(open.secret_env('', method: :open)).to eq({})
+      files = open.settings(:open)
+      expect(files['models.yml']).to eq(%(providers:\n  acme:\n    baseUrl: "https://llm.example/v1"\n    api: openai-completions\n) +
+                                        %(    apiKey: ACME_KEY\n    models:\n      - id: "org/model-1"\n))
+      expect(files['config.yml']).to eq(%(modelRoles:\n  default: "acme/org/model-1"\n))
+      expect([ open.settings(:api_key), omp.settings(:open) ]).to eq([ {}, {} ])
     end
 
     it 'probes in print mode with JSON events and no tools' do
