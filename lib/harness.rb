@@ -458,12 +458,6 @@ module Harness
       nil
     end
 
-    def read_file(path)
-      File.read(path, encoding: "UTF-8")
-    rescue StandardError
-      nil
-    end
-
     # limit_window_seconds -> weekly / 5h label.
     def window_label(seconds)
       return "?" if seconds.nil?
@@ -500,12 +494,6 @@ module Harness
       JSON.parse(Base64.urlsafe_decode64(payload))
     rescue StandardError
       {}
-    end
-
-    def ts_iso(str)
-      Time.parse(str).localtime.strftime("%b %d %H:%M")
-    rescue StandardError
-      str
     end
   end
 
