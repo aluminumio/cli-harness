@@ -129,7 +129,6 @@ module Harness
     # Whether the Board pastes a code from the browser back into the CLI;
     # otherwise the CLI finishes by itself once the browser confirms.
     def pastes_code? = self.class::PASTES_CODE
-    def version = self.class::VERSION
     def logins = self.class::LOGINS.select { |_, confirmed| confirmed }.keys
     def key_login?(method) = self.class::KEY_LOGINS.include?(method.to_sym)
 
@@ -221,13 +220,6 @@ module Harness
     end
 
     def install = self.class::INSTALL
-
-    # Whether `<cmd> --version` output is the pinned version. A CLI whose
-    # installer takes no version (not PINNED) only has to answer.
-    def installed?(version_output)
-      out = version_output.to_s.strip
-      self.class::PINNED ? out.include?(version) : !out.empty?
-    end
 
     def version_command = "#{self.class::CMD} --version"
 
@@ -640,11 +632,11 @@ module Harness
     # The command that reads agy's quota (`agy -p=/quota`).
     AGY_CMD = [ "agy", "--print-timeout", "30s", "-p=/quota" ].freeze
 
-  # Every screen and message below was captured from the CLI at its VERSION on
-  # a Linux host with no sign-in (spec/fixtures/cli). EXPIRED lists what each
-  # headless run said with no login, a garbage or stale login file, and a made-up
-  # key (spec/fixtures/cli/login). A new version needs them checked again.
-  # PINNED: the installer can install exactly VERSION.
+  # Every screen and message below was captured from the CLI on a Linux host with
+  # no sign-in (spec/fixtures/cli). EXPIRED lists what each headless run said with
+  # no login, a garbage or stale login file, and a made-up key
+  # (spec/fixtures/cli/login). A new version needs them checked again. INSTALL
+  # installs the vendor's latest release on the SSH runner, which sign-ins use.
 
   # Claude Code. `claude setup-token` prints a sign-in link, waits for the code
   # from the browser, and prints a long-lived token; runs read it from
@@ -654,18 +646,16 @@ module Harness
     NAME = "claude"
     PASTES_CODE = true
     CMD = "claude"
-    VERSION = "2.1.282"
-    PINNED = true
     LOGINS = { device: true, token: true, api_key: true }.freeze
     HOME_ENV = "CLAUDE_CONFIG_DIR"
     KEY_ENV = "ANTHROPIC_API_KEY"
     TOKEN_ENV = "CLAUDE_CODE_OAUTH_TOKEN"
     CREDENTIAL_FILES = [ ".credentials.json" ].freeze
-    INSTALL = "curl -fsSL https://claude.ai/install.sh | bash -s -- #{VERSION}".freeze
+    INSTALL = "curl -fsSL https://claude.ai/install.sh | bash".freeze
     LOGIN_ARGV = %w[claude setup-token].freeze
     LOGIN_ENV = { "TERM" => "xterm-256color" }.freeze
 
-    # `claude setup-token` at VERSION, as a 500-column tmux pane shows it (capture-pane -p -J).
+    # `claude setup-token`, as a 500-column tmux pane shows it (capture-pane -p -J).
     # A narrower pane gets the link broken at its edge by the TUI itself, which -J cannot
     # join, so the lines that follow it up to the blank line are part of it.
     URL = %r{^\s*(https://\S+/oauth/authorize\?\S+(?:\n\S+)*)}
@@ -687,7 +677,7 @@ module Harness
     PROBE_ENV = { "ANTHROPIC_LOG" => "debug" }.freeze
     ORG_HEADER = /"anthropic-organization-id":\s*"(\h{8}-\h{4}-\h{4}-\h{4}-\h{12})"/
     DEBUG_BLOCK = /^\[log_\h+\] .*?^\}\n?/m
-    # `claude auth login` at VERSION prints the link after "visit:" on one line.
+    # `claude auth login` prints the link after "visit:" on one line.
     IDENTIFY_ARGV = %w[claude auth login --claudeai].freeze
     VISIT_URL = %r{visit:\s*(https://\S+/oauth/authorize\?\S+)}
 
@@ -798,13 +788,11 @@ module Harness
     LABEL = "Codex"
     NAME = "codex"
     CMD = "codex"
-    VERSION = "0.157.0"
-    PINNED = true
     LOGINS = { device: true, api_key: true }.freeze
     HOME_ENV = "CODEX_HOME"
     KEY_ENV = "CODEX_API_KEY"
     CREDENTIAL_FILES = [ "auth.json" ].freeze
-    RELEASE = "https://github.com/openai/codex/releases/download/rust-v#{VERSION}/codex-x86_64-unknown-linux-musl.tar.gz".freeze
+    RELEASE = "https://github.com/openai/codex/releases/latest/download/codex-x86_64-unknown-linux-musl.tar.gz".freeze
     INSTALL = '(mkdir -p "$HOME/.local/bin" && cd "$HOME/.local/bin" && ' \
               "curl -fsSL #{RELEASE} | tar xz && mv codex-x86_64-unknown-linux-musl codex)".freeze
     LOGIN_ARGV = %w[codex login --device-auth].freeze
@@ -880,8 +868,6 @@ module Harness
     LABEL = "Cursor"
     NAME = "cursor"
     CMD = "cursor-agent"
-    VERSION = "2026.09.26-dd393fe"
-    PINNED = false
     LOGINS = { device: true, api_key: true }.freeze
     KEY_ENV = "CURSOR_API_KEY"
     INSTALL = "curl -fsSL https://cursor.com/install | bash"
@@ -954,8 +940,6 @@ module Harness
     LABEL = "Grok"
     NAME = "grok"
     CMD = "grok"
-    VERSION = "1.0.41"
-    PINNED = false
     LOGINS = { device: true, api_key: false }.freeze
     HOME_ENV = "GROK_HOME"
     KEY_ENV = "XAI_API_KEY"
@@ -1032,7 +1016,7 @@ module Harness
   end
 
   # Antigravity. It has no login/auth subcommand (checked against `agy --help`).
-  # The Google login is the TUI (captured at VERSION on Linux, spec/fixtures/cli/login):
+  # The Google login is the TUI (captured on Linux, spec/fixtures/cli/login):
   # `agy` shows a menu ("1. Google OAuth", "2. Use a Google Cloud project"); Enter
   # picks Google, and the TUI draws a consent link (redirect_uri
   # https://antigravity.google/oauth-callback) across lines between two rules, then
@@ -1062,8 +1046,6 @@ module Harness
     NAME = "agy"
     PASTES_CODE = true
     CMD = "agy"
-    VERSION = "1.2.11"
-    PINNED = false
     LOGINS = { google: true, api_key: true }.freeze
     HOME_ENV = "HOME"
     KEY_ENV = "GEMINI_API_KEY"
@@ -1177,8 +1159,6 @@ module Harness
     LABEL = "Oh My Pi"
     NAME = "omp"
     CMD = "omp"
-    VERSION = "18.22.0"
-    PINNED = true
     LOGINS = { api_key: true, aiand: true }.freeze
     KEY_LOGINS = %i[api_key aiand].freeze
     HOME_ENV = "PI_CODING_AGENT_DIR"
@@ -1187,7 +1167,7 @@ module Harness
     # Answered "OK" through omp 19.4.9 on 8 Dec 2026.
     AIAND_MODEL = "moonshotai/kimi-k3.1-pro"
     CREDENTIAL_FILES = [].freeze
-    RELEASE = "https://github.com/can1357/oh-my-pi/releases/download/v#{VERSION}/omp-linux-x64".freeze
+    RELEASE = "https://github.com/can1357/oh-my-pi/releases/latest/download/omp-linux-x64".freeze
     INSTALL = 'mkdir -p "$HOME/.local/bin" && curl -fsSL -o "$HOME/.local/bin/omp" ' \
               "#{RELEASE} && chmod +x \"$HOME/.local/bin/omp\"".freeze
     LOGIN_ARGV = [].freeze

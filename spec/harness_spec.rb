@@ -88,10 +88,7 @@ RSpec.describe Harness do
       PANE
     end
 
-    it 'is pinned to the CLI whose screens are above: a new version needs new screens' do
-      expect(claude.version).to eq('2.1.282')
-      expect(claude.installed?('2.1.282 (Claude Code)')).to be(true)
-      expect(claude.installed?('2.1.300 (Claude Code)')).to be(false)
+    it 'signs in with setup-token' do
       expect(claude.login.argv).to eq(%w[claude setup-token])
     end
 
@@ -232,9 +229,8 @@ RSpec.describe Harness do
       expect(codex.probe(out, 1).until).to be_within(60).of(Time.now + (23 * 3600))
     end
 
-    it 'installs its pinned release' do
-      expect(codex.install).to include('rust-v0.157.0/codex-x86_64-unknown-linux-musl.tar.gz')
-      expect(codex.installed?('codex-cli 0.157.0')).to be(true)
+    it 'installs the latest release' do
+      expect(codex.install).to include('releases/latest/download/codex-x86_64-unknown-linux-musl.tar.gz')
     end
   end
 
@@ -446,9 +442,8 @@ RSpec.describe Harness do
       expect(probe.error).to start_with('401 Incorrect API key provided')
     end
 
-    it 'installs its pinned Linux binary' do
-      expect(omp.install).to include('releases/download/v18.22.0/omp-linux-x64')
-      expect(omp.installed?('omp/18.22.0')).to be(true)
+    it 'installs the latest Linux binary' do
+      expect(omp.install).to include('releases/latest/download/omp-linux-x64')
     end
   end
 
