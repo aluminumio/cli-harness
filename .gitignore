@@ -1,0 +1,8 @@
+/.bundle/
+/coverage/
+/pkg/
+/spec/reports/
+/tmp/
+.env
+.env.*
+/Gemfile.lock

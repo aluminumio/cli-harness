@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
-require "spec_helper"
-require_relative "../../app/lib/harness"
-require 'base64'
+require "harness"
 require 'json'
 require 'tmpdir'
 
@@ -10,7 +8,7 @@ require 'tmpdir'
 # adapter's VERSION on a Linux host with no sign-in. Codes, challenges, states
 # and keys are replaced with made-up values of the same shape.
 RSpec.describe Harness do
-  def fixture(name) = File.read(File.join(__dir__, '..', 'fixtures', 'cli', name), encoding: 'UTF-8')
+  def fixture(name) = File.read(File.join(__dir__, 'fixtures', 'cli', name), encoding: 'UTF-8')
 
   def screen(text, exit_status = nil) = Harness::Screen.new(text: text, exit_status: exit_status)
 
@@ -577,7 +575,7 @@ end
 # Each CLI's plan limits and account, from the screens in spec/fixtures/cli/limits
 # (captured on the runner with signed-in accounts; see its README).
 RSpec.describe Harness::Limits do
-  def fixture(name) = File.read(File.join(__dir__, '..', 'fixtures', 'cli', 'limits', name), encoding: 'UTF-8')
+  def fixture(name) = File.read(File.join(__dir__, 'fixtures', 'cli', 'limits', name), encoding: 'UTF-8')
 
   def adapter(name) = Harness[name, home: '/tmp/acct']
   def reading(...) = Harness::Reading.new(...)
@@ -694,7 +692,7 @@ RSpec.describe Harness::Limits do
                                            'organizations' => orgs } }
     end
     let(:files) do
-      id_token = [ 'e30', Base64.urlsafe_encode64(claims.to_json, padding: false), 'sig' ].join('.')
+      id_token = [ 'e30', [ claims.to_json ].pack('m0').tr('+/', '-_').delete('='), 'sig' ].join('.')
       tokens = { 'access_token' => 'codex-access', 'id_token' => id_token }
       login_tar('auth.json' => { 'tokens' => tokens })
     end
@@ -792,7 +790,7 @@ RSpec.describe Harness::Limits do
     let(:agy) { adapter('agy') }
 
     def google_login(claims)
-      id_token = [ 'e30', Base64.urlsafe_encode64(claims.to_json, padding: false), 'sig' ].join('.')
+      id_token = [ 'e30', [ claims.to_json ].pack('m0').tr('+/', '-_').delete('='), 'sig' ].join('.')
       login_tar(Harness::Agy::CREDENTIAL_FILES.first => { 'id_token' => id_token })
     end
 

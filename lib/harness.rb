@@ -7,6 +7,7 @@ require "shellwords"
 require "stringio"
 require "time"
 require "zlib"
+require_relative "harness/version"
 
 # Secrets never go on a command line (a shared host shows it to ps): #secret_env reaches the CLI through stdin.
 module Harness
