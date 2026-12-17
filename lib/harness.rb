@@ -49,9 +49,7 @@ module Harness
   # failure: why this sign-in cannot finish. lines: the last lines, secrets hidden.
   Sign = Data.define(:url, :code, :input, :reply, :secret, :done, :failure, :lines) do
     def initialize(url: nil, code: nil, input: false, reply: nil, secret: nil, done: false,
-                   failure: nil, lines: [])
-      super
-    end
+                   failure: nil, lines: []) = super
 
     def inspect =
       "#<Sign url=#{!url.nil?} code=#{!code.nil?} input=#{input} " \
@@ -113,8 +111,7 @@ module Harness
     EXPIRED = /(?!)/
     TOKEN = /\b(?:sk-[\w-]{8,}|xai-[\w-]{8,}|key_[\w-]{8,}|AIza[\w-]{20,}|ya29\.[\w.-]+|
                eyJ[\w-]+\.[\w.-]+)/x
-    RATE_LIMITED = Regexp.union(/usage limit|hit your limit|rate[ _-]?limit/i,
-                                /\b429\b|too many requests|quota|exhausted/i)
+    RATE_LIMITED = Regexp.union(/usage limit|hit your limit|rate[ _-]?limit/i, /\b429\b|too many requests|quota|exhausted/i)
     PROBE_PROMPT = "reply ok"
     # A reset stated as a span from now ("Resets in 96h47m57s"): seconds per unit.
     SPAN_SECONDS = { "h" => 3600, "m" => 60, "s" => 1 }.freeze
@@ -306,10 +303,7 @@ module Harness
     # seconds: the next such time, so one that looks a day or more past is next year's.
     def reset_time(text, zone)
       time = zone.parse(text.to_s)&.to_time or return
-      if time < Time.now - 86_400
-        time = Time.new(time.year + 1, time.month, time.day, time.hour, time.min, time.sec,
-                        time.utc_offset)
-      end
+      time = Time.new(time.year + 1, time.month, time.day, time.hour, time.min, time.sec, time.utc_offset) if time < Time.now - 86_400
       time.to_i
     rescue ArgumentError
       nil
@@ -337,14 +331,12 @@ module Harness
       mkdir = dir ? "mkdir -m 700 #{Shellwords.escape(dir)} && " : ""
       size = "-x #{Integer(width)} -y #{Integer(height)}"
       command = Shellwords.escape(launch.shell)
-      run("#{mkdir}tmux new-session -d -s #{session} #{size} #{command} " \
-          "\\; set-option -t #{session} remain-on-exit on")
+      run("#{mkdir}tmux new-session -d -s #{session} #{size} #{command} \\; set-option -t #{session} remain-on-exit on")
     end
 
     def read
       session = Shellwords.escape(@name)
-      out = run("tmux display -p -t #{session} '\#{pane_dead}:\#{pane_dead_status}' && " \
-                "tmux capture-pane -p -J -S - -t #{session}")
+      out = run("tmux display -p -t #{session} '\#{pane_dead}:\#{pane_dead_status}' && tmux capture-pane -p -J -S - -t #{session}")
       state, text = Harness.utf8(out).split("\n", 2)
       dead = state.to_s.start_with?("1:")
       Screen.new(text: text.to_s, exit_status: dead ? state.split(":", 2).last.to_i : nil)
@@ -509,9 +501,7 @@ module Harness
     end
 
     def headers(access, acct)
-      headers = { "Authorization" => "Bearer #{access}",
-                  "Content-Type" => "application/json",
-                  "User-Agent" => "codex-cli" }
+      headers = { "Authorization" => "Bearer #{access}", "Content-Type" => "application/json", "User-Agent" => "codex-cli" }
       headers["chatgpt-account-id"] = acct unless acct.to_s.empty?
       headers
     end
@@ -570,8 +560,7 @@ module Harness
         remaining = parse_pct(parts[2])
         next unless remaining
 
-        (rows[parts[0]] ||= {})[window(parts[1])] =
-          { "used_pct" => (100 - remaining).round(2), "reset_at" => reset_at(parts[3]) }
+        (rows[parts[0]] ||= {})[window(parts[1])] = { "used_pct" => (100 - remaining).round(2), "reset_at" => reset_at(parts[3]) }
       end
       classify(rows)
     end
@@ -743,8 +732,7 @@ module Harness
       windows = (windows || {}).transform_values { |w| w.slice("utilization", "resetsAt") }
       org_id = Harness.utf8(outputs[:probe])[ORG_HEADER, 1]
       auth = JSON.parse(Harness.utf8(outputs[:auth])[/\{.*\}/m].to_s)
-      Limits.new(windows: windows, email: auth["email"], org: auth["orgName"],
-                 plan: auth["subscriptionType"], org_id: auth["orgId"] || org_id)
+      Limits.new(windows: windows, email: auth["email"], org: auth["orgName"], plan: auth["subscriptionType"], org_id: auth["orgId"] || org_id)
     rescue JSON::ParserError
       Limits.new(windows: windows, org_id: org_id, error: "claude auth status printed no JSON.")
     end
@@ -797,8 +785,7 @@ module Harness
     def last_lines(text, count = 8)
       shown = text.gsub(TOKEN) { _1.sub(/sk-ant-.*/m, "[token hidden]") }
       shown.lines.map(&:rstrip).reject { |line| line.strip.empty? }.last(count).map do |line|
-        line.gsub(/sk-ant-\S+/, "[token hidden]")
-            .sub(/(#{Regexp.escape(PROMPT)}).+/, '\1 [code hidden]')
+        line.gsub(/sk-ant-\S+/, "[token hidden]").sub(/(#{Regexp.escape(PROMPT)}).+/, '\1 [code hidden]')
       end
     end
   end
@@ -817,8 +804,7 @@ module Harness
     HOME_ENV = "CODEX_HOME"
     KEY_ENV = "CODEX_API_KEY"
     CREDENTIAL_FILES = [ "auth.json" ].freeze
-    RELEASE = "https://github.com/openai/codex/releases/download/rust-v#{VERSION}/" \
-              "codex-x86_64-unknown-linux-musl.tar.gz".freeze
+    RELEASE = "https://github.com/openai/codex/releases/download/rust-v#{VERSION}/codex-x86_64-unknown-linux-musl.tar.gz".freeze
     INSTALL = '(mkdir -p "$HOME/.local/bin" && cd "$HOME/.local/bin" && ' \
               "curl -fsSL #{RELEASE} | tar xz && mv codex-x86_64-unknown-linux-musl codex)".freeze
     LOGIN_ARGV = %w[codex login --device-auth].freeze
@@ -848,8 +834,7 @@ module Harness
       return Limits.new(**account, error: error) if error
 
       plan = seat[:plan].to_s.empty? ? account[:plan] : seat[:plan]
-      Limits.new(**account, email: account[:email] || seat[:email], windows: windows(seat),
-                            plan: plan)
+      Limits.new(**account, email: account[:email] || seat[:email], windows: windows(seat), plan: plan)
     end
 
     private
@@ -867,8 +852,7 @@ module Harness
     # The plan's primary and secondary windows, and the additional limits (each for one
     # model, such as Spark) in the extra pool; the first of each name counts.
     def windows(seat)
-      all = [ { window: seat[:window], used_pct: seat[:weekly_used_pct], reset: seat[:reset] },
-             *seat[:extra_windows] ]
+      all = [ { window: seat[:window], used_pct: seat[:weekly_used_pct], reset: seat[:reset] }, *seat[:extra_windows] ]
       all.each_with_object({}) do |w, found|
         key = WINDOW_NAMES[w[:window]] or next
         key = "extra_#{key}" if w[:additional]
@@ -905,8 +889,7 @@ module Harness
     LOGIN_ENV = { "NO_OPEN_BROWSER" => "1" }.freeze
     URL = %r{navigate to this link:\s*(https://\S+)}
     # No login or a garbage auth.json, and a refused key.
-    EXPIRED = Regexp.union(/Authentication required\. Please run 'agent login'/,
-                           /provided API key is invalid/)
+    EXPIRED = Regexp.union(/Authentication required\. Please run 'agent login'/, /provided API key is invalid/)
 
     def env
       return { "XDG_CONFIG_HOME" => home } unless darwin?
@@ -924,14 +907,12 @@ module Harness
     # second Enter runs it.
     def readings =
       [ Reading.new(name: :about, argv: %w[cursor-agent about]),
-       Reading.new(name: :usage, argv: %w[cursor-agent --trust],
-                   keys: [ [ "/usage", 2 ], [ "Enter", 2 ], [ "Enter", 9 ] ]) ]
+       Reading.new(name: :usage, argv: %w[cursor-agent --trust], keys: [ [ "/usage", 2 ], [ "Enter", 2 ], [ "Enter", 9 ] ]) ]
 
     # The month's included share from /usage (CursorProbe), which resets on a date.
     def limits(outputs, zone: Time, **)
       about = Harness.utf8(outputs[:about])
-      account = { email: about[/^User Email\s+(\S+)/, 1],
-                  plan: about[/^Subscription Tier\s+(.+?)\s*$/, 1] }
+      account = { email: about[/^User Email\s+(\S+)/, 1], plan: about[/^Subscription Tier\s+(.+?)\s*$/, 1] }
       usage = CursorProbe.parse(Harness.utf8(outputs[:usage]))
       return Limits.new(**account, error: "The cursor-agent /usage screen showed no usage.") unless usage&.dig(:included_pct)
 
@@ -944,8 +925,7 @@ module Harness
     def month(usage, reset)
       limit = usage[:on_demand_limit].to_f
       spend = usage[:on_demand_used].to_f * 100 / limit if limit.positive?
-      shares = { "month" => usage[:included_pct], "auto_month" => usage[:auto_pct],
-                 "api_month" => usage[:api_pct], "on_demand_month" => spend }
+      shares = { "month" => usage[:included_pct], "auto_month" => usage[:auto_pct], "api_month" => usage[:api_pct], "on_demand_month" => spend }
       shares.compact.transform_values { |pct| Limits.window(pct, reset) }
     end
 
@@ -981,8 +961,7 @@ module Harness
     KEY_ENV = "XAI_API_KEY"
     CREDENTIAL_FILES = [ "auth.json" ].freeze
     # The installer puts the binary in ~/.grok/bin; link it where the others are.
-    INSTALL = 'curl -fsSL https://x.ai/cli/install.sh | bash && mkdir -p "$HOME/.local/bin" && ' \
-              'ln -sf "$HOME/.grok/bin/grok" "$HOME/.local/bin/grok"'
+    INSTALL = 'curl -fsSL https://x.ai/cli/install.sh | bash && mkdir -p "$HOME/.local/bin" && ln -sf "$HOME/.grok/bin/grok" "$HOME/.local/bin/grok"'
     LOGIN_ARGV = %w[grok login --device-auth].freeze
     LOGIN_ENV = {}.freeze
     URL = %r{(https://accounts\.x\.ai/oauth2/device\S*)}
@@ -1026,8 +1005,7 @@ module Harness
     # The week is only on the TUI's /usage panel. The TUI starts in the pane's shell:
     # grok quits when it is the pane's own command.
     def readings =
-      [ Reading.new(name: :usage, argv: %w[grok --disable-web-search],
-                   keys: [ [ "/usage", 0 ], [ "Enter", 6 ] ], start: 13) ]
+      [ Reading.new(name: :usage, argv: %w[grok --disable-web-search], keys: [ [ "/usage", 0 ], [ "Enter", 6 ] ], start: 13) ]
 
     # The week and plan from /usage (GrokProbe); the email from the login file.
     def limits(outputs, files: nil, zone: Time, **)
@@ -1091,8 +1069,7 @@ module Harness
     KEY_ENV = "GEMINI_API_KEY"
     CREDENTIAL_FILES = [ ".gemini/antigravity-cli/antigravity-oauth-token" ].freeze
     SETTINGS = ".gemini/antigravity-cli/settings.json"
-    INSTALL = "curl -fsSL https://antigravity.google/cli/install.sh | " \
-              'bash -s -- -d "$HOME/.local/bin"'
+    INSTALL = 'curl -fsSL https://antigravity.google/cli/install.sh | bash -s -- -d "$HOME/.local/bin"'
     LOGIN_ARGV = [ "agy" ].freeze
     LOGIN_ENV = {}.freeze
     MENU = "Select login method"
@@ -1258,6 +1235,5 @@ module Harness
     end
   end
 
-  ADAPTERS = { "claude" => Claude, "codex" => Codex, "cursor" => Cursor, "grok" => Grok,
-               "agy" => Agy, "omp" => Omp }.freeze
+  ADAPTERS = { "claude" => Claude, "codex" => Codex, "cursor" => Cursor, "grok" => Grok, "agy" => Agy, "omp" => Omp }.freeze
 end

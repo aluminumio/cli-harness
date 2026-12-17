@@ -8,13 +8,9 @@ require 'tmpdir'
 # adapter's VERSION on a Linux host with no sign-in. Codes, challenges, states
 # and keys are replaced with made-up values of the same shape.
 RSpec.describe Harness do
-  def fixture(name)
-    File.read(File.join(__dir__, '..', 'fixtures', 'cli', name), encoding: 'UTF-8')
-  end
+  def fixture(name) = File.read(File.join(__dir__, '..', 'fixtures', 'cli', name), encoding: 'UTF-8')
 
-  def screen(text, exit_status = nil)
-    Harness::Screen.new(text: text, exit_status: exit_status)
-  end
+  def screen(text, exit_status = nil) = Harness::Screen.new(text: text, exit_status: exit_status)
 
   def adapter(name, **) = described_class[name, home: '/tmp/acct', **]
 
@@ -25,8 +21,7 @@ RSpec.describe Harness do
 
   it 'has one adapter per CLI and refuses others' do
     expect(described_class.names).to eq(%w[claude codex cursor grok agy omp])
-    expect(described_class.names.map { |n| adapter(n).label })
-      .to eq([ 'Claude Code', 'Codex', 'Cursor', 'Grok', 'Antigravity', 'Oh My Pi' ])
+    expect(described_class.names.map { |n| adapter(n).label }).to eq([ 'Claude Code', 'Codex', 'Cursor', 'Grok', 'Antigravity', 'Oh My Pi' ])
     expect(described_class.names.select { |n| adapter(n).pastes_code? }).to eq(%w[claude agy])
     expect { adapter('vim') }.to raise_error(Harness::Error, /unknown CLI/)
   end
@@ -38,10 +33,8 @@ RSpec.describe Harness do
   end
 
   it 'builds one shell word string from argv and public env' do
-    launch = Harness::Launch.new(argv: [ 'codex', 'exec', "it's" ],
-                                          env: { 'CODEX_HOME' => '/tmp/a b' })
-    expect(Shellwords.split(launch.shell)).to eq([ 'env', 'CODEX_HOME=/tmp/a b', 'codex', 'exec',
-                                                  "it's" ])
+    launch = Harness::Launch.new(argv: [ 'codex', 'exec', "it's" ], env: { 'CODEX_HOME' => '/tmp/a b' })
+    expect(Shellwords.split(launch.shell)).to eq([ 'env', 'CODEX_HOME=/tmp/a b', 'codex', 'exec', "it's" ])
   end
 
   describe 'claude (setup-token, moved from Enable ClaudeCli)' do
@@ -103,10 +96,8 @@ RSpec.describe Harness do
     end
 
     it 'shows the sign-in link once the CLI waits for the code' do
-      expect(claude.read(screen(sign_in_screen))).to have_attributes(url: url, input: true,
-                                                                     failure: nil)
-      expect(claude.read(screen(sign_in_screen.sub(Harness::Claude::PROMPT,
-                                                   ''))).url).to be_nil
+      expect(claude.read(screen(sign_in_screen))).to have_attributes(url: url, input: true, failure: nil)
+      expect(claude.read(screen(sign_in_screen.sub(Harness::Claude::PROMPT, ''))).url).to be_nil
     end
 
     # The TUI breaks the link at the pane edge itself, so capture-pane -J cannot join it:
@@ -118,8 +109,7 @@ RSpec.describe Harness do
     end
 
     it 'reads the printed token' do
-      expect(claude.read(screen(token_screen))).to have_attributes(secret: token, done: true,
-                                                                   failure: nil)
+      expect(claude.read(screen(token_screen))).to have_attributes(secret: token, done: true, failure: nil)
     end
 
     # The same for the token: in an 80-column pane its last 36 characters go to the next line,
@@ -153,21 +143,17 @@ RSpec.describe Harness do
       pasted = " Paste code here if prompted > abc#def\n\n sk-ant-oat01-SECRET\n#{refused_screen}"
       lines = claude.read(screen(pasted)).lines
       expect(lines.join).not_to include('SECRET', 'abc#def')
-      expect(lines).to include(' Paste code here if prompted > [code hidden]', ' [token hidden]',
-                               ' OAuth error: Request failed with status code 400')
+      expect(lines).to include(' Paste code here if prompted > [code hidden]', ' [token hidden]', ' OAuth error: Request failed with status code 400')
     end
 
     it 'puts a setup-token and an API key in their own variables' do
-      expect(claude.secret_env('sk-ant-oat01-x', method: :device))
-        .to eq('CLAUDE_CODE_OAUTH_TOKEN' => 'sk-ant-oat01-x')
+      expect(claude.secret_env('sk-ant-oat01-x', method: :device)).to eq('CLAUDE_CODE_OAUTH_TOKEN' => 'sk-ant-oat01-x')
       expect(claude.secret_env('sk-ant-api03-x')).to eq('ANTHROPIC_API_KEY' => 'sk-ant-api03-x')
       expect(claude.env).to eq('CLAUDE_CONFIG_DIR' => '/tmp/acct')
     end
 
     it 'reads a probe from the one JSON object the CLI prints' do
-      ok = claude.probe(
-        { is_error: false, result: 'ok', modelUsage: { 'claude-x' => {} } }.to_json, 0
-      )
+      ok = claude.probe({ is_error: false, result: 'ok', modelUsage: { 'claude-x' => {} } }.to_json, 0)
       expect(ok).to have_attributes(ok: true, usage: { 'claude-x' => {} })
       expired = claude.probe({ is_error: true, result: 'OAuth token has expired' }.to_json, 1)
       expect(expired).to have_attributes(ok: false, expired: true, error: 'OAuth token has expired')
@@ -181,9 +167,7 @@ RSpec.describe Harness do
 
     it 'reads the device link and the one-time code' do
       sign = codex.read(screen(fixture('codex_device.txt')))
-      expect(sign).to have_attributes(url: 'https://auth.openai.com/codex/device',
-                                      code: 'WXYZ-12345',
-                                      input: false, done: false, failure: nil)
+      expect(sign).to have_attributes(url: 'https://auth.openai.com/codex/device', code: 'WXYZ-12345', input: false, done: false, failure: nil)
     end
 
     it 'is done when the CLI exits 0 and failed when it exits otherwise' do
@@ -223,8 +207,7 @@ RSpec.describe Harness do
 
     # The words come from strings in the 0.157.0 binary ("usage limit", "Try again at ").
     it 'sees a usage limit and when it resets' do
-      out = { type: 'turn.failed',
-              error: { message: "You've hit your usage limit. Try again at 3:05 PM." } }.to_json
+      out = { type: 'turn.failed', error: { message: "You've hit your usage limit. Try again at 3:05 PM." } }.to_json
       probe = codex.probe(out, 1)
       expect(probe).to have_attributes(rate_limited: true, expired: false)
       expect(probe.until&.strftime('%H:%M')).to eq('15:05')
@@ -245,8 +228,7 @@ RSpec.describe Harness do
 
     it 'takes a reset clock time that has gone by today as tomorrow' do
       past = (Time.now - 3600).strftime('%-l:%M %p')
-      out = { type: 'turn.failed',
-              error: { message: "Usage limit. Try again at #{past}." } }.to_json
+      out = { type: 'turn.failed', error: { message: "Usage limit. Try again at #{past}." } }.to_json
       expect(codex.probe(out, 1).until).to be_within(60).of(Time.now + (23 * 3600))
     end
 
@@ -267,9 +249,7 @@ RSpec.describe Harness do
 
     it 'keeps its login in a file on Linux, and in a file on macOS only when told to' do
       linux = adapter('cursor', platform: 'x86_64-linux')
-      expect([ linux.env,
-              linux.credential_files ]).to eq([ { 'XDG_CONFIG_HOME' => '/tmp/acct' },
-                                              [ 'cursor/auth.json' ] ])
+      expect([ linux.env, linux.credential_files ]).to eq([ { 'XDG_CONFIG_HOME' => '/tmp/acct' }, [ 'cursor/auth.json' ] ])
       mac = adapter('cursor', platform: 'arm64-darwin24')
       expect(mac.env).to eq('HOME' => '/tmp/acct', 'AGENT_CLI_CREDENTIAL_STORE' => 'file')
       expect(mac.credential_files).to eq([ '.cursor/auth.json' ])
@@ -280,13 +260,11 @@ RSpec.describe Harness do
       expect(cursor.probe(fixture('cursor_no_login.txt'), 1)).to have_attributes(expired: true)
       expect(cursor.probe(fixture('cursor_bad_key.txt'), 1)).to have_attributes(expired: true)
       expect(cursor.probe(fixture('cursor_bad_key.txt'), 1).error).not_to include("\e[")
-      expect(cursor.probe({ type: 'result', is_error: false, result: 'ok' }.to_json,
-                          0).ok).to be(true)
+      expect(cursor.probe({ type: 'result', is_error: false, result: 'ok' }.to_json, 0).ok).to be(true)
     end
 
     it 'runs headless with the flags that do not block' do
-      expect(adapter('cursor').headless('hi')).to eq(%w[cursor-agent -p --output-format json
-                                                        --force --trust hi])
+      expect(adapter('cursor').headless('hi')).to eq(%w[cursor-agent -p --output-format json --force --trust hi])
     end
   end
 
@@ -295,8 +273,7 @@ RSpec.describe Harness do
 
     it 'reads the device link and its code' do
       sign = grok.read(screen(fixture('grok_device.txt')))
-      expect(sign).to have_attributes(url: 'https://accounts.x.ai/oauth2/device?user_code=WXYZ-2345',
-                                      code: 'WXYZ-2345', input: false)
+      expect(sign).to have_attributes(url: 'https://accounts.x.ai/oauth2/device?user_code=WXYZ-2345', code: 'WXYZ-2345', input: false)
     end
 
     # The joint Cursor build asks for a sign-in method first; Enable picks Grok and reads the
@@ -339,8 +316,7 @@ RSpec.describe Harness do
     let(:agy) { adapter('agy') }
 
     it 'picks Google OAuth in the login menu by itself' do
-      expect(agy.read(screen(fixture('agy_welcome.txt')))).to have_attributes(reply: 'Enter',
-                                                                              input: false)
+      expect(agy.read(screen(fixture('agy_welcome.txt')))).to have_attributes(reply: 'Enter', input: false)
     end
 
     it 'joins the link the TUI wrapped across lines' do
@@ -373,16 +349,14 @@ RSpec.describe Harness do
       expect(agy.logins).to eq(%i[google api_key])
       expect(agy.login(:google).argv).to eq([ 'agy' ])
       expect(agy.credential_files).to eq([ '.gemini/antigravity-cli/antigravity-oauth-token' ])
-      expect(agy.settings(:api_key))
-        .to eq('.gemini/antigravity-cli/settings.json' => { 'modelProvider' => 'gemini' })
+      expect(agy.settings(:api_key)).to eq('.gemini/antigravity-cli/settings.json' => { 'modelProvider' => 'gemini' })
       expect(agy.env).to include('HOME' => '/tmp/acct')
     end
 
     it 'reads a refused key and a missing key' do
       expect(agy.probe(fixture('agy_bad_key.txt'), 3)).to have_attributes(expired: true)
       expect(agy.probe(fixture('agy_bad_key.txt'), 3).error).to include('API key not valid')
-      expect(agy.probe(fixture('agy_no_key.txt'),
-                       1).error).to include('GEMINI_API_KEY environment variable is not set')
+      expect(agy.probe(fixture('agy_no_key.txt'), 1).error).to include('GEMINI_API_KEY environment variable is not set')
       expect(agy.probe({ status: 'SUCCESS', response: 'ok' }.to_json, 0).ok).to be(true)
     end
 
@@ -416,16 +390,13 @@ RSpec.describe Harness do
       # Signed in (here with a key), the TUI goes on to its first-run screens. The
       # login files are captured then; a missing one fails the capture loudly.
       it 'is done once the TUI goes past the sign-in' do
-        expect(agy.read(screen(login('agy_tui_signed_in.txt')))).to have_attributes(done: true,
-                                                                                    failure: nil)
+        expect(agy.read(screen(login('agy_tui_signed_in.txt')))).to have_attributes(done: true, failure: nil)
         expect(agy.read(screen(login('agy_tui_menu.txt'))).done).to be(false)
       end
 
       it 'says why print mode gave up' do
-        expect(agy.read(screen(login('agy_print_wrong_code.txt'), 1)).failure)
-          .to include('token exchange failed: oauth2: "invalid_grant"')
-        expect(agy.read(screen(login('agy_print_timeout.txt'), 1)).failure)
-          .to include('authentication timed out')
+        expect(agy.read(screen(login('agy_print_wrong_code.txt'), 1)).failure).to include('token exchange failed: oauth2: "invalid_grant"')
+        expect(agy.read(screen(login('agy_print_timeout.txt'), 1)).failure).to include('authentication timed out')
       end
     end
   end
@@ -439,21 +410,17 @@ RSpec.describe Harness do
 
     it 'runs on an OpenAI key or an ai& key, with its agent dir in the account home' do
       expect(omp.logins).to eq(%i[api_key aiand])
-      expect([ omp.key_login?(:api_key), omp.key_login?('aiand'),
-              adapter('claude').key_login?(:aiand) ]).to eq([ true, true, false ])
+      expect([ omp.key_login?(:api_key), omp.key_login?('aiand'), adapter('claude').key_login?(:aiand) ]).to eq([ true, true, false ])
       expect(omp.env).to eq('PI_CODING_AGENT_DIR' => '/tmp/acct')
       expect(omp.secret_env('sk-x', method: :api_key)).to eq('OPENAI_API_KEY' => 'sk-x')
       expect { omp.login(:device) }.to raise_error(Harness::Error, /no device sign-in/)
     end
 
     it 'runs on an ai& key: its key and server in the env, a models.yml defaulting to ai&' do
-      expect(omp.secret_env('aiand-x', method: :aiand))
-        .to eq('ENBL_OMP_API_KEY' => 'aiand-x', 'ENBL_OMP_BASE_URL' => 'https://api.aiand.com/v1')
+      expect(omp.secret_env('aiand-x', method: :aiand)).to eq('ENBL_OMP_API_KEY' => 'aiand-x', 'ENBL_OMP_BASE_URL' => 'https://api.aiand.com/v1')
       expect(omp.secret_env('', method: :aiand)).to eq({})
       files = omp.settings(:aiand)
-      expect(files['models.yml']).to include('baseUrl: "https://api.aiand.com/v1"',
-                                             'apiKey: ENBL_OMP_API_KEY',
-                                             '- id: "moonshotai/kimi-k3.1-pro"')
+      expect(files['models.yml']).to include('baseUrl: "https://api.aiand.com/v1"', 'apiKey: ENBL_OMP_API_KEY', '- id: "moonshotai/kimi-k3.1-pro"')
       expect(files['models.yml']).not_to include('aiand-x')
       expect(files['config.yml'])
         .to eq(%(modelRoles:\n  default: "enable/moonshotai/kimi-k3.1-pro"\n))
@@ -553,8 +520,7 @@ RSpec.describe Harness do
   end
 
   it 'redacts token-shaped strings even when no secret is named' do
-    expect(adapter('grok').redact('key xai-abcdefghijk and ya29.a0AfB_xyz'))
-      .to eq('key [hidden] and [hidden]')
+    expect(adapter('grok').redact('key xai-abcdefghijk and ya29.a0AfB_xyz')).to eq('key [hidden] and [hidden]')
   end
 
   describe Harness::Window do
@@ -573,12 +539,10 @@ RSpec.describe Harness do
 
     it 'starts the launch in its own 0700 dir and keeps the pane after exit' do
       exe = executor.new
-      launch = Harness::Launch.new(argv: %w[codex login --device-auth],
-                                            env: { 'CODEX_HOME' => '/tmp/a' })
+      launch = Harness::Launch.new(argv: %w[codex login --device-auth], env: { 'CODEX_HOME' => '/tmp/a' })
       described_class.new(exe, 'codex-auth-1').start(launch, dir: '/tmp/a')
       command, stdin = exe.calls.last
-      expect(command)
-        .to start_with('mkdir -m 700 /tmp/a && tmux new-session -d -s codex-auth-1 -x 500 -y 24 ')
+      expect(command).to start_with('mkdir -m 700 /tmp/a && tmux new-session -d -s codex-auth-1 -x 500 -y 24 ')
       expect(command).to end_with('\\; set-option -t codex-auth-1 remain-on-exit on')
       expect(stdin).to be_nil
     end
@@ -619,9 +583,7 @@ end
 # Each CLI's plan limits and account, from the screens in spec/fixtures/cli/limits
 # (captured on the runner with signed-in accounts; see its README).
 RSpec.describe Harness::Limits do
-  def fixture(name)
-    File.read(File.join(__dir__, '..', 'fixtures', 'cli', 'limits', name), encoding: 'UTF-8')
-  end
+  def fixture(name) = File.read(File.join(__dir__, '..', 'fixtures', 'cli', 'limits', name), encoding: 'UTF-8')
 
   def adapter(name) = Harness[name, home: '/tmp/acct']
   def reading(...) = Harness::Reading.new(...)
@@ -661,15 +623,13 @@ RSpec.describe Harness::Limits do
     let(:stream) { fixture('claude_stream.jsonl') }
 
     it 'probes with stream-json, which has the windows, and reads auth status beside it' do
-      expect(claude.probe_launch.argv)
-        .to eq([ 'claude', '-p', 'reply ok', '--output-format', 'stream-json', '--verbose' ])
+      expect(claude.probe_launch.argv).to eq([ 'claude', '-p', 'reply ok', '--output-format', 'stream-json', '--verbose' ])
       expect(claude.readings).to eq([ reading(name: :auth, argv: %w[claude auth status --json]) ])
     end
 
     it 'reads the windows from the stream and the account from auth status' do
       limits = claude.limits({ probe: stream, auth: fixture('claude_auth_status.json') })
-      windows = { 'five_hour' => window(0.24, 1_790_403_600),
-                  'seven_day' => window(0.07, 1_790_578_800) }
+      windows = { 'five_hour' => window(0.24, 1_790_403_600), 'seven_day' => window(0.07, 1_790_578_800) }
       expect(limits).to eq(described_class.new(windows: windows, email: 'user@example.com',
                                                org: 'Example Org', plan: 'max',
                                                org_id: '00000000-0000-0000-0000-000000000000'))
@@ -681,8 +641,7 @@ RSpec.describe Harness::Limits do
       expect(claude.probe_launch.env).to include('ANTHROPIC_LOG' => 'debug')
       probe = "#{fixture('claude_debug_response.txt')}#{stream}"
       limits = claude.limits({ probe: probe, auth: fixture('claude_auth_status_token.json') })
-      expect(limits).to have_attributes(org_id: '00000000-0000-0000-0000-000000000000',
-                                        email: nil, org: nil)
+      expect(limits).to have_attributes(org_id: '00000000-0000-0000-0000-000000000000', email: nil, org: nil)
       expect(claude.probe(probe, 0)).to have_attributes(ok: true)
     end
 
@@ -727,16 +686,14 @@ RSpec.describe Harness::Limits do
 
     it 'gives what the CLI printed besides the stream when it has no result line' do
       probe = claude.probe("{\"type\":\"system\"}\nNot logged in · Please run /login\n", 1)
-      expect(probe).to have_attributes(ok: false, expired: true,
-                                       error: 'Not logged in · Please run /login')
+      expect(probe).to have_attributes(ok: false, expired: true, error: 'Not logged in · Please run /login')
     end
   end
 
   describe 'codex' do
     let(:codex) { adapter('codex') }
     let(:claims) do
-      orgs = [ { 'title' => 'Other', 'is_default' => false },
-              { 'title' => 'Example Org', 'is_default' => true } ]
+      orgs = [ { 'title' => 'Other', 'is_default' => false }, { 'title' => 'Example Org', 'is_default' => true } ]
       { 'email' => 'user@example.com',
         'https://api.openai.com/auth' => { 'chatgpt_account_id' => 'acct-1',
                                            'chatgpt_plan_type' => 'plus',
@@ -760,12 +717,9 @@ RSpec.describe Harness::Limits do
       http = ->(url, headers) { (asked << [ url, headers ]) && body.to_json }
       limits = codex.limits({ probe: '' }, files: files, http: http)
       expect(asked.first).to match([ Harness::CodexProbe::WHAM_URL,
-                                    hash_including('Authorization' => 'Bearer codex-access',
-                                                   'chatgpt-account-id' => 'acct-1') ])
-      windows = { 'five_hour' => window(0.4, 1_790_403_600),
-                  'seven_day' => window(0.09, 1_790_948_333), 'extra_five_hour' => window(0.99, 1) }
-      expect(limits).to eq(described_class.new(windows: windows, email: 'user@example.com',
-                                               org: 'Example Org', plan: 'plus'))
+                                    hash_including('Authorization' => 'Bearer codex-access', 'chatgpt-account-id' => 'acct-1') ])
+      windows = { 'five_hour' => window(0.4, 1_790_403_600), 'seven_day' => window(0.09, 1_790_948_333), 'extra_five_hour' => window(0.99, 1) }
+      expect(limits).to eq(described_class.new(windows: windows, email: 'user@example.com', org: 'Example Org', plan: 'plus'))
     end
 
     it 'says why the endpoint gave no limits, and still names the account' do
@@ -807,14 +761,12 @@ RSpec.describe Harness::Limits do
       reset = Time.new(2026, 10, 7).to_i
       windows = { 'month' => window(0.1, reset), 'auto_month' => window(0.12, reset),
                   'api_month' => window(0.0, reset), 'on_demand_month' => window(0.0, reset) }
-      expect(limits).to eq(described_class.new(windows: windows, email: 'user@example.com',
-                                               plan: 'Ultra'))
+      expect(limits).to eq(described_class.new(windows: windows, email: 'user@example.com', plan: 'Ultra'))
     end
 
     it 'says why when the TUI did not show /usage' do
       limits = cursor.limits({ probe: '', about: about, usage: 'Workspace Trust Required' })
-      expect(limits).to have_attributes(windows: {}, email: 'user@example.com',
-                                        error: 'The cursor-agent /usage screen showed no usage.')
+      expect(limits).to have_attributes(windows: {}, email: 'user@example.com', error: 'The cursor-agent /usage screen showed no usage.')
     end
   end
 
@@ -827,21 +779,18 @@ RSpec.describe Harness::Limits do
 
     it 'reads /usage in the TUI' do
       steps = [ [ '/usage', 0 ], [ 'Enter', 6 ] ]
-      expect(grok.readings)
-        .to eq([ reading(name: :usage, argv: %w[grok --disable-web-search], keys: steps, start: 13) ])
+      expect(grok.readings).to eq([ reading(name: :usage, argv: %w[grok --disable-web-search], keys: steps, start: 13) ])
     end
 
     it 'reads the week and plan from /usage, and the account from its login file' do
       limits = grok.limits({ probe: '', usage: fixture('grok_usage.txt') }, files: files)
       week = window(0.0, Time.new(2026, 10, 2, 10, 38).to_i)
-      expect(limits).to eq(described_class.new(windows: { 'seven_day' => week },
-                                               email: 'user@example.com', plan: 'SuperGrok Heavy'))
+      expect(limits).to eq(described_class.new(windows: { 'seven_day' => week }, email: 'user@example.com', plan: 'SuperGrok Heavy'))
     end
 
     it 'takes a reset that looks past as next year' do
       panel = fixture('grok_usage.txt').sub('October 2, 10:38', 'January 3, 09:00')
-      expect(grok.limits({ usage: panel }).windows.dig('seven_day', 'resetsAt'))
-        .to eq(Time.new(2027, 1, 3, 9, 0).to_i)
+      expect(grok.limits({ usage: panel }).windows.dig('seven_day', 'resetsAt')).to eq(Time.new(2027, 1, 3, 9, 0).to_i)
     end
   end
 
@@ -856,23 +805,19 @@ RSpec.describe Harness::Limits do
     it 'reads each pool from -p=/quota, and the account from the Google login' do
       files = google_login('email' => 'user@example.com', 'name' => 'User', 'hd' => 'example.com')
       limits = agy.limits({ probe: '', quota: fixture('agy_quota.txt') }, files: files)
-      expect(agy.readings).to eq([ reading(name: :quota, argv: Harness::AGY_CMD),
-                                  reading(name: :models, argv: %w[agy models]) ])
+      expect(agy.readings).to eq([ reading(name: :quota, argv: Harness::AGY_CMD), reading(name: :models, argv: %w[agy models]) ])
       windows = { 'gemini_seven_day' => window(0.01, Time.utc(2026, 10, 3, 12, 52, 18).to_i),
                   'claude_seven_day' => window(0.0, Time.utc(2026, 10, 3, 13, 16, 42).to_i) }
-      expect(limits).to eq(described_class.new(windows: windows, email: 'user@example.com',
-                                               org: 'example.com'))
+      expect(limits).to eq(described_class.new(windows: windows, email: 'user@example.com', org: 'example.com'))
     end
 
     it 'names no organization for a personal Google account, which has no hd' do
       files = google_login('email' => 'user@gmail.com')
-      expect(agy.limits({ quota: fixture('agy_quota.txt') }, files: files))
-        .to have_attributes(email: 'user@gmail.com', org: nil, plan: nil)
+      expect(agy.limits({ quota: fixture('agy_quota.txt') }, files: files)).to have_attributes(email: 'user@gmail.com', org: nil, plan: nil)
     end
 
     it 'says why when the quota screen has not both pools' do
-      expect(agy.limits({ quota: fixture('agy_quota.txt').lines.first }).error)
-        .to eq('agy -p=/quota showed no quota.')
+      expect(agy.limits({ quota: fixture('agy_quota.txt').lines.first }).error).to eq('agy -p=/quota showed no quota.')
     end
 
     it 'reads the models the login serves from agy models, with no effort suffix' do
