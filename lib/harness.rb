@@ -53,10 +53,9 @@ module Harness
       super
     end
 
-    def inspect
+    def inspect =
       "#<Sign url=#{!url.nil?} code=#{!code.nil?} input=#{input} " \
         "secret=#{secret ? '[hidden]' : 'nil'} done=#{done} failure=#{failure.inspect}>"
-    end
     alias_method :to_s, :inspect
   end
 
@@ -141,9 +140,7 @@ module Harness
     def env = { self.class::HOME_ENV => home }
 
     # The env that carries a pasted key or token. Deliver through stdin.
-    def secret_env(secret, method: :api_key)
-      secret.to_s.empty? ? {} : { key_env(method) => secret.to_s }
-    end
+    def secret_env(secret, method: :api_key) = secret.to_s.empty? ? {} : { key_env(method) => secret.to_s }
 
     def key_env(_method) = self.class::KEY_ENV
 
@@ -544,12 +541,11 @@ module Harness
       windows
     end
 
-    def window_hash(win)
+    def window_hash(win) =
       { window: window_label(win["limit_window_seconds"]),
         used_pct: win["used_percent"],
         reset: win["reset_at"],
         reset_human: reset_human(win["reset_at"]) }
-    end
 
     def account_id(id_token) = decode_jwt(id_token).fetch("https://api.openai.com/auth", {})["chatgpt_account_id"].to_s
   end
@@ -758,9 +754,7 @@ module Harness
     def probe(output, _exit_status, secrets: [])
       text = redact(Harness.utf8(output), *secrets)
       result = event(text, "result") || events(text.tr("\n", " ")).first
-      unless result && [ true, false ].include?(result["is_error"])
-        return no_result(text.gsub(DEBUG_BLOCK, ""))
-      end
+      return no_result(text.gsub(DEBUG_BLOCK, "")) unless result && [ true, false ].include?(result["is_error"])
       return Probe.new(ok: true, usage: result["modelUsage"]) unless result["is_error"]
 
       error = result["result"].to_s[0, 500]
@@ -836,10 +830,9 @@ module Harness
                            /could not be refreshed|invalid_refresh_token/, /try signing in again/)
 
     # The flags from config/coders.yml, plus --json so a run can be read.
-    def headless(prompt, model: nil)
+    def headless(prompt, model: nil) =
       [ "codex", "exec", "--skip-git-repo-check", "--dangerously-bypass-approvals-and-sandbox",
        "--json", *optional("-m", model), prompt ]
-    end
 
     # A key login has no login files to ask the endpoint with.
     def limits?(method) = method == :device
@@ -929,11 +922,10 @@ module Harness
     # question about the directory: a key that answers it would be typed into the prompt
     # once the probe's own --trust has trusted it. Typed, /usage opens its menu and a
     # second Enter runs it.
-    def readings
+    def readings =
       [ Reading.new(name: :about, argv: %w[cursor-agent about]),
        Reading.new(name: :usage, argv: %w[cursor-agent --trust],
                    keys: [ [ "/usage", 2 ], [ "Enter", 2 ], [ "Enter", 9 ] ]) ]
-    end
 
     # The month's included share from /usage (CursorProbe), which resets on a date.
     def limits(outputs, zone: Time, **)
@@ -941,9 +933,7 @@ module Harness
       account = { email: about[/^User Email\s+(\S+)/, 1],
                   plan: about[/^Subscription Tier\s+(.+?)\s*$/, 1] }
       usage = CursorProbe.parse(Harness.utf8(outputs[:usage]))
-      unless usage&.dig(:included_pct)
-        return Limits.new(**account, error: "The cursor-agent /usage screen showed no usage.")
-      end
+      return Limits.new(**account, error: "The cursor-agent /usage screen showed no usage.") unless usage&.dig(:included_pct)
 
       reset = reset_time(usage[:reset], zone)
       Limits.new(**account, plan: account[:plan] || usage[:plan], windows: month(usage, reset))
@@ -959,10 +949,9 @@ module Harness
       shares.compact.transform_values { |pct| Limits.window(pct, reset) }
     end
 
-    def headless(prompt, model: nil)
+    def headless(prompt, model: nil) =
       [ "cursor-agent", "-p", "--output-format", "json", "--force", "--trust",
        *optional("--model", model), prompt ]
-    end
 
     private
 
@@ -1028,19 +1017,17 @@ module Harness
       frame.match?(/▶\s*Sign in with Grok/) ? "Enter" : "Down"
     end
 
-    def headless(prompt, model: nil)
+    def headless(prompt, model: nil) =
       [ "grok", "-p", prompt, "--output-format", "json", "--always-approve",
        *optional("--model", model) ]
-    end
 
     def limits?(method) = method == :device
 
     # The week is only on the TUI's /usage panel. The TUI starts in the pane's shell:
     # grok quits when it is the pane's own command.
-    def readings
+    def readings =
       [ Reading.new(name: :usage, argv: %w[grok --disable-web-search],
                    keys: [ [ "/usage", 0 ], [ "Enter", 6 ] ], start: 13) ]
-    end
 
     # The week and plan from /usage (GrokProbe); the email from the login file.
     def limits(outputs, files: nil, zone: Time, **)
@@ -1123,22 +1110,18 @@ module Harness
 
     def env = { "HOME" => home, "AGY_CLI_DISABLE_AUTO_UPDATE" => "true" }
 
-    def settings(method)
-      method == :api_key ? { SETTINGS => { "modelProvider" => "gemini" } } : {}
-    end
+    def settings(method) = method == :api_key ? { SETTINGS => { "modelProvider" => "gemini" } } : {}
 
-    def headless(prompt, model: nil)
+    def headless(prompt, model: nil) =
       [ "agy", "-p", prompt, "--output-format", "json",
        "--dangerously-skip-permissions", *optional("--model", model) ]
-    end
 
     # `agy models` prints one served model a line, `id<TAB>label`, the effort a suffix of
     # the id (gemini-4-neon-high); --model takes the id with no suffix (1.5.30).
     MODEL_LINE = /^([a-z0-9][\w.-]*?)(?:-(?:none|low|medium|high|xhigh|max))?\t/
-    def readings
+    def readings =
       [ Reading.new(name: :quota, argv: AGY_CMD),
        Reading.new(name: :models, argv: %w[agy models]) ]
-    end
 
     def models(output)
       names = Harness.utf8(output).scan(MODEL_LINE).flatten.uniq
@@ -1237,10 +1220,9 @@ module Harness
     # The stopReason of a reply that ended the run without an answer.
     STOPPED = %w[error aborted].freeze
 
-    def headless(prompt, model: nil)
+    def headless(prompt, model: nil) =
       [ "omp", "-p", "--mode", "json", "--no-title", "--no-tools", *optional("--model", model),
        prompt ]
-    end
 
     def key_env(method) = method.to_sym == :aiand ? AIAND_KEY_ENV : KEY_ENV
 
